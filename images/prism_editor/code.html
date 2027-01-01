@@ -1,0 +1,334 @@
+﻿<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prism â€” Editor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'space-base': '#06070F',
+        'space-indigo': '#0B0E24',
+        'luminous-cyan': '#6EE7FF',
+        'electric-blue': '#4F7CFF',
+        'soft-violet': '#A78BFA',
+        'warm-coral': '#FF8A6B',
+        'paper-surface': '#F7F6F2',
+        'paper-ink': '#16181D',
+        'on-paper-muted': '#525663',
+        'primary': '#6EE7FF',
+        'on-primary': '#06070F',
+        'secondary': '#A78BFA',
+        'on-secondary': '#06070F',
+        'tertiary': '#FF8A6B',
+        'on-tertiary': '#06070F',
+        'surface': '#0B0E24',
+        'on-surface': '#F3F5FA',
+        'surface-container': '#141833',
+        'on-surface-variant': '#B8C0D9',
+        'outline': '#5E678C',
+        'outline-variant': '#2A3052',
+        'error': '#FF8A6B',
+        'on-error': '#06070F',
+        'success': '#6EE7FF',
+        'on-success': '#06070F',
+        'warning': '#FBBF24',
+        'on-warning': '#06070F',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.9px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.7px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '29px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.9px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'glass-lift': '240ms',
+        'drawer-spring': '360ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'glass-lift': '0ms',
+        'drawer-spring': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'glass-lift': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'drawer-spring': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0..1,0&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-size: 18px; }
+    .spatial-void {
+      background:
+        radial-gradient(circle at 22% 24%, rgba(110, 231, 255, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 78% 34%, rgba(167, 139, 250, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 50% 85%, rgba(79, 124, 255, 0.14) 0%, transparent 46%),
+        linear-gradient(155deg, #06070F 0%, #0B0E24 65%, #070918 100%);
+    }
+    .glass-pill {
+      background-color: rgba(14, 18, 44, 0.76);
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 55%, rgba(110,231,255,0.04) 100%);
+      backdrop-filter: blur(36px) saturate(185%);
+      border: 1px solid rgba(255,255,255,0.20);
+      border-top-color: rgba(255,255,255,0.48);
+      box-shadow: 0 20px 48px rgba(3,4,12,0.56), inset 0 1px 0 rgba(255,255,255,0.34), inset 0 -1px 0 rgba(110,231,255,0.10);
+    }
+    .glass-backlight-cyan {
+      box-shadow: 0 20px 48px rgba(3,4,12,0.56), 0 0 42px rgba(110,231,255,0.16), inset 0 1px 0 rgba(255,255,255,0.36);
+    }
+    .glass-backlight-violet {
+      box-shadow: 0 20px 48px rgba(3,4,12,0.56), 0 0 42px rgba(167,139,250,0.18), inset 0 1px 0 rgba(255,255,255,0.36);
+    }
+    .cursor-tag-glass {
+      background-color: rgba(6, 7, 15, 0.94);
+      backdrop-filter: blur(14px) saturate(160%);
+      box-shadow: 0 6px 16px rgba(6, 7, 15, 0.32), inset 0 1px 0 rgba(255,255,255,0.35);
+    }
+    .paper-elevation {
+      box-shadow: 0 40px 100px rgba(4, 6, 18, 0.74), 0 0 60px rgba(110, 231, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.72);
+    }
+    @keyframes breatheDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+    @keyframes cursorPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.78; }
+    }
+    .dot-breathe { animation: breatheDot 2.8s ease-in-out infinite; }
+    .cursor-pulse { animation: cursorPulse 2.4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="spatial-void text-on-surface font-body min-h-[1024px] antialiased">
+
+  <div class="min-h-[1024px] max-w-[1440px] mx-auto px-lg py-md flex flex-col justify-between gap-md relative">
+
+    <!-- Top Floating Glass Title Bar -->
+    <header class="glass-pill glass-backlight-cyan rounded-full px-md py-sm flex items-center justify-between gap-lg z-30">
+      <div class="flex items-center gap-md">
+        <a href="#dashboard" aria-label="Back to documents" class="w-9 h-9 rounded-full bg-on-surface/10 hover:bg-on-surface/20 flex items-center justify-center text-on-surface transition-transform duration-state-change ease-state-change hover:scale-105">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex items-center gap-sm">
+          <span class="font-headline text-title-lg text-on-surface">Q3 Launch Narrative</span>
+          <span class="font-label text-label-md text-on-surface-variant">Â· Saved</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-md">
+        <!-- Live Connection Status Pill (click cycles Connected / Connecting / Offline / Unauthorized) -->
+        <button id="status-pill" type="button" onclick="cycleStatus()" class="px-md py-xs rounded-full bg-on-surface/10 border border-on-surface/20 inline-flex items-center gap-xs text-luminous-cyan transition-transform duration-state-change ease-state-change hover:scale-105" title="Click to preview connection states">
+          <span id="status-dot" class="dot-breathe w-2 h-2 rounded-full bg-luminous-cyan"></span>
+          <span id="status-text" data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Connected</span>
+        </button>
+
+        <!-- Offline Toggle Switch -->
+        <button id="offline-toggle" type="button" role="switch" aria-checked="false" onclick="toggleOffline()" class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-on-surface/10 border border-on-surface/15 text-on-surface">
+          <span class="font-label text-label-md text-on-surface-variant">Offline</span>
+          <span id="offline-track" class="w-9 h-5 rounded-full bg-outline-variant p-0.5 flex items-center transition-transform duration-state-change">
+            <span id="offline-thumb" class="w-4 h-4 rounded-full bg-on-surface transition-transform duration-state-change"></span>
+          </span>
+        </button>
+
+        <!-- Collaborator Avatar Stack (Maya cyan, Leo coral, Priya violet) -->
+        <div class="flex items-center gap-xs pl-xs" aria-label="Active collaborators">
+          <div data-component-id="avatar-initials" data-component-type="avatar" data-component-variant="initials" role="img" aria-label="Maya Chen" class="w-8 h-8 rounded-full bg-luminous-cyan text-on-primary flex items-center justify-center font-label text-label-md">MC</div>
+          <div data-component-id="avatar-initials-coral" data-component-type="avatar" data-component-variant="initials" role="img" aria-label="Leo Okafor" class="w-8 h-8 rounded-full bg-warm-coral text-on-tertiary flex items-center justify-center font-label text-label-md">LO</div>
+          <div data-component-id="avatar-initials-violet" data-component-type="avatar" data-component-variant="initials" role="img" aria-label="Priya Nair" class="w-8 h-8 rounded-full bg-soft-violet text-on-secondary flex items-center justify-center font-label text-label-md">PN</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Spatial Workspace: Left Floating Toolbar anchored beside Elevated Paper Surface -->
+    <div class="flex-1 flex items-center justify-center gap-lg relative">
+
+      <!-- Left Slim Floating Vertical Glass Toolbar -->
+      <aside class="glass-pill glass-backlight-violet rounded-full p-sm flex flex-col items-center gap-xs shrink-0 z-20" aria-label="Text formatting">
+        <button type="button" aria-label="Bold" class="w-10 h-10 rounded-full bg-on-surface/15 text-luminous-cyan flex items-center justify-center transition-transform duration-state-change hover:scale-105">
+          <span class="material-symbols-outlined" aria-hidden="true">format_bold</span>
+        </button>
+        <button type="button" aria-label="Italic" class="w-10 h-10 rounded-full text-on-surface hover:bg-on-surface/10 flex items-center justify-center transition-transform duration-state-change hover:scale-105">
+          <span class="material-symbols-outlined" aria-hidden="true">format_italic</span>
+        </button>
+        <button type="button" aria-label="Heading" class="w-10 h-10 rounded-full text-on-surface hover:bg-on-surface/10 flex items-center justify-center transition-transform duration-state-change hover:scale-105">
+          <span class="material-symbols-outlined" aria-hidden="true">title</span>
+        </button>
+        <div class="w-5 h-px bg-on-surface/15 my-xs"></div>
+        <button type="button" aria-label="Bulleted list" class="w-10 h-10 rounded-full text-on-surface hover:bg-on-surface/10 flex items-center justify-center transition-transform duration-state-change hover:scale-105">
+          <span class="material-symbols-outlined" aria-hidden="true">format_list_bulleted</span>
+        </button>
+        <button type="button" aria-label="Blockquote" class="w-10 h-10 rounded-full text-on-surface hover:bg-on-surface/10 flex items-center justify-center transition-transform duration-state-change hover:scale-105">
+          <span class="material-symbols-outlined" aria-hidden="true">format_quote</span>
+        </button>
+        <button type="button" aria-label="Code block" class="w-10 h-10 rounded-full text-on-surface hover:bg-on-surface/10 flex items-center justify-center transition-transform duration-state-change hover:scale-105">
+          <span class="material-symbols-outlined" aria-hidden="true">code</span>
+        </button>
+      </aside>
+
+      <!-- Elevated Warm-Paper Document Surface (Sole Bright Opaque Focal Point) -->
+      <main class="bg-paper-surface text-paper-ink paper-elevation rounded-xl w-full max-w-[880px] px-2xl py-xl flex flex-col gap-md z-10">
+        <div class="flex items-center justify-between text-on-paper-muted">
+          <span class="font-label text-label-sm uppercase">Product Strategy Â· Q3</span>
+          <span class="font-mono text-mono-sm tabular-nums">Oct 24, 2026</span>
+        </div>
+
+        <h1 class="font-headline text-display-lg text-paper-ink text-balance">
+          Q3 Launch Narrative
+        </h1>
+
+        <div class="flex flex-col gap-md font-body text-body-lg text-paper-ink text-pretty">
+          <p class="leading-loose">
+            Prism brings calm spatial clarity to collaborative writing. Instead of burying teams in toolbars and sidebars, the document itself rests as a single tactile sheet of warm paper
+            <span class="relative inline-block border-r-2 border-soft-violet pr-0.5 cursor-pulse">
+              suspended in quiet depth.
+              <span class="cursor-tag-glass absolute -top-3.5 right-0 px-sm py-0 rounded-full border border-soft-violet/70 text-soft-violet font-label text-label-md whitespace-nowrap">Priya</span>
+            </span>
+          </p>
+
+          <h2 class="font-headline text-headline-md text-paper-ink pt-xs">
+            1. Zero-latency presence &amp; offline continuity
+          </h2>
+
+          <p class="leading-loose">
+            Every keystroke merges deterministically across devices. When you step onto a flight or lose signal in Reykjavik, your local edits queue seamlessly
+            <span class="relative inline-block border-r-2 border-luminous-cyan pr-0.5 cursor-pulse">
+              and reconcile on reconnect
+              <span class="cursor-tag-glass absolute -top-3.5 right-0 px-sm py-0 rounded-full border border-luminous-cyan/70 text-luminous-cyan font-label text-label-md whitespace-nowrap">Maya</span>
+            </span>
+            without locking paragraphs or overwriting a teammate&#39;s work.
+          </p>
+
+          <blockquote class="border-l-2 border-soft-violet pl-md py-xs text-on-paper-muted italic">
+            &#34;The best collaborative tool disappears into the rhythm of thoughtâ€”you only notice the people writing beside you.&#34;
+          </blockquote>
+
+          <h2 class="font-headline text-headline-md text-paper-ink pt-xs">
+            2. Spatial version timelines
+          </h2>
+
+          <p class="leading-loose">
+            In our Q3 release, we are introducing spatial version timelines:
+            <span class="relative inline-block border-r-2 border-warm-coral pr-0.5 cursor-pulse">
+              snapshots lift forward in Z-space
+              <span class="cursor-tag-glass absolute -top-5 right-0 px-sm py-0 rounded-full border border-warm-coral/70 text-warm-coral font-label text-label-md whitespace-nowrap">Leo</span>
+            </span>
+            so reviewers can inspect prior drafts and restore any moment in a single click.
+          </p>
+        </div>
+      </main>
+
+    </div>
+
+    <!-- Bottom-Center Floating Glass Pill Command Bar -->
+    <footer class="flex justify-center z-30">
+      <div class="glass-pill glass-backlight-cyan rounded-full p-xs flex items-center gap-xs">
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="glass-pill inline-flex items-center gap-sm px-md py-sm rounded-full text-on-surface hover:bg-on-surface/10 font-label transition-transform duration-state-change hover:scale-105">
+          <span class="material-symbols-outlined" aria-hidden="true">history</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">History</span>
+        </button>
+
+        <div class="w-px h-5 bg-on-surface/15"></div>
+
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="glass-pill inline-flex items-center gap-sm px-md py-sm rounded-full text-on-surface hover:bg-on-surface/10 font-label transition-transform duration-state-change hover:scale-105">
+          <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Share</span>
+        </button>
+
+        <div class="w-px h-5 bg-on-surface/15"></div>
+
+        <span class="px-md py-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">1,284 words</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const states = [
+      { label: 'Connected', colorClass: 'text-luminous-cyan', dotClass: 'bg-luminous-cyan' },
+      { label: 'Connecting', colorClass: 'text-soft-violet', dotClass: 'bg-soft-violet' },
+      { label: 'Offline', colorClass: 'text-warning', dotClass: 'bg-warning' },
+      { label: 'Unauthorized', colorClass: 'text-warm-coral', dotClass: 'bg-warm-coral' }
+    ];
+    let stateIndex = 0;
+
+    function cycleStatus() {
+      stateIndex = (stateIndex + 1) % states.length;
+      const s = states[stateIndex];
+      const pill = document.getElementById('status-pill');
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      pill.className = 'px-md py-xs rounded-full bg-on-surface/10 border border-on-surface/20 inline-flex items-center gap-xs transition-transform duration-state-change ease-state-change hover:scale-105 ' + s.colorClass;
+      dot.className = 'dot-breathe w-2 h-2 rounded-full ' + s.dotClass;
+      text.textContent = s.label;
+    }
+
+    function toggleOffline() {
+      const btn = document.getElementById('offline-toggle');
+      const track = document.getElementById('offline-track');
+      const thumb = document.getElementById('offline-thumb');
+      const isChecked = btn.getAttribute('aria-checked') === 'true';
+      btn.setAttribute('aria-checked', String(!isChecked));
+      if (!isChecked) {
+        track.classList.remove('bg-outline-variant');
+        track.classList.add('bg-warning');
+        thumb.classList.add('translate-x-4');
+        stateIndex = 1;
+        cycleStatus();
+      } else {
+        track.classList.add('bg-outline-variant');
+        track.classList.remove('bg-warning');
+        thumb.classList.remove('translate-x-4');
+        stateIndex = 3;
+        cycleStatus();
+      }
+    }
+  </script>
+
+
+</body></html>

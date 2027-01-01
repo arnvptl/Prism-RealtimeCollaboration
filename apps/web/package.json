@@ -1,0 +1,32 @@
+{
+  "name": "@collab/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tiptap/extension-collaboration": "^3.35.4",
+    "@tiptap/extension-collaboration-caret": "^3.35.4",
+    "@tiptap/pm": "^3.35.4",
+    "@tiptap/react": "^3.35.4",
+    "@tiptap/starter-kit": "^3.35.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "y-indexeddb": "^9.0.12",
+    "y-websocket": "^3.1.0",
+    "yjs": "^13.6.33"
+  },
+  "devDependencies": {
+    "@collab/shared": "workspace:*",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.6"
+  }
+}

@@ -1,0 +1,26 @@
+# Keep the Docker build context small and deterministic.
+# Never ignore: package.json, pnpm-workspace.yaml, apps/api/migrations, infra/, package sources.
+
+**/node_modules
+**/dist
+**/.turbo
+**/.vite
+
+.git
+.gitignore
+.github
+
+playwright-report
+test-results
+coverage
+docs
+e2e
+loadtest
+
+.env
+.env.*
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+.tmp

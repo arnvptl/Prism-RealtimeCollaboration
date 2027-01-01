@@ -1,0 +1,227 @@
+# Local distributed stack for the collaborative editor.
+# Compose Spec file: the obsolete top-level `version:` key is intentionally omitted.
+#
+# Topology:
+#   web (NGINX :8080) --/api/--> api (:4000) ---------> postgres (:5432)
+#          |                                          --> redis (:6379)
+#          |                                          --> minio (:9000, console :9001)
+#          +--/ws/--> ws-gateway-1 (:4001) --+
+#                     ws-gateway-2 (:4001) --+--------> same Postgres / Redis / MinIO
+#
+# The two gateway replicas are stateless and synchronise through Redis Pub/Sub
+# (`doc:{docId}`), so NGINX needs no sticky sessions and each replica gets its
+# own INSTANCE_ID.
+
+# Shared by the REST API and both WS gateway replicas.
+x-app-env: &app-env
+  NODE_ENV: production
+  DATABASE_URL: postgres://collab:collab@postgres:5432/collab
+  REDIS_URL: redis://redis:6379
+  JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}
+  JWT_ISSUER: ${JWT_ISSUER:-collab-editor}
+  JWT_AUDIENCE: ${JWT_AUDIENCE:-collab-api}
+  S3_ENDPOINT: http://minio:9000
+  S3_REGION: us-east-1
+  S3_ACCESS_KEY: minioadmin
+  S3_SECRET_KEY: minioadmin
+  S3_BUCKET: collab-snapshots
+  S3_FORCE_PATH_STYLE: 'true'
+
+x-ws-gateway-build: &ws-gateway-build
+  context: .
+  dockerfile: apps/ws-gateway/Dockerfile
+
+x-ws-gateway-env: &ws-gateway-env
+  <<: *app-env
+  PORT: '4001'
+  HOST: 0.0.0.0
+  SNAPSHOT_UPDATE_THRESHOLD: '${SNAPSHOT_UPDATE_THRESHOLD:-1000}'
+  SNAPSHOT_IDLE_MS: '${SNAPSHOT_IDLE_MS:-60000}'
+  WS_RATE_LIMIT_PER_SEC: '${WS_RATE_LIMIT_PER_SEC:-100}'
+  WS_RATE_LIMIT_BURST: '${WS_RATE_LIMIT_BURST:-100}'
+  WS_MAX_PAYLOAD_BYTES: '${WS_MAX_PAYLOAD_BYTES:-1048576}'
+
+x-ws-gateway-depends-on: &ws-gateway-depends-on
+  postgres:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  minio-init:
+    condition: service_completed_successfully
+  api:
+    condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: collab
+      POSTGRES_PASSWORD: collab
+      POSTGRES_DB: collab
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U collab -d collab']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      # The minio/minio image ships `mc` (not curl); `mc ready local` probes
+      # the local S3 API on the default port 9000.
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  minio-init:
+    image: minio/mc:latest
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    depends_on:
+      minio:
+        condition: service_started
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        until /usr/bin/mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do
+          echo "waiting for MinIO..."
+          sleep 1
+        done
+        /usr/bin/mc mb --ignore-existing local/collab-snapshots
+        echo "MinIO bucket collab-snapshots is ready"
+    restart: 'no'
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: collab-api:local
+    environment:
+      <<: *app-env
+      PORT: '4000'
+      HOST: 0.0.0.0
+      JWT_TTL_SECONDS: '${JWT_TTL_SECONDS:-3600}'
+      CORS_ORIGIN: '${CORS_ORIGIN:-http://localhost:8080,http://localhost:5173}'
+    ports:
+      - '4000:4000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  ws-gateway-1:
+    build: *ws-gateway-build
+    image: collab-ws-gateway:local
+    environment:
+      <<: *ws-gateway-env
+      INSTANCE_ID: '11111111-1111-4111-8111-111111111111'
+    expose:
+      - '4001'
+    depends_on: *ws-gateway-depends-on
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4001/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  ws-gateway-2:
+    build: *ws-gateway-build
+    image: collab-ws-gateway:local
+    environment:
+      <<: *ws-gateway-env
+      INSTANCE_ID: '22222222-2222-4222-8222-222222222222'
+    expose:
+      - '4001'
+    depends_on: *ws-gateway-depends-on
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4001/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: collab-web:local
+    ports:
+      - '8080:80'
+    depends_on:
+      api:
+        condition: service_healthy
+      ws-gateway-1:
+        condition: service_healthy
+      ws-gateway-2:
+        condition: service_healthy
+    healthcheck:
+      # NGINX serves /healthz by proxying to the API, so this checks the whole
+      # web -> API path. busybox wget is present in nginx:alpine.
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1/healthz || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  minio_data:

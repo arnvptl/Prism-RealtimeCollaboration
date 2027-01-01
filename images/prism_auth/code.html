@@ -1,0 +1,339 @@
+﻿<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prism â€” Auth</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'space-base': '#06070F',
+        'space-indigo': '#0B0E24',
+        'luminous-cyan': '#6EE7FF',
+        'electric-blue': '#4F7CFF',
+        'soft-violet': '#A78BFA',
+        'warm-coral': '#FF8A6B',
+        'paper-surface': '#F7F6F2',
+        'paper-ink': '#16181D',
+        'on-paper-muted': '#525663',
+        'primary': '#6EE7FF',
+        'on-primary': '#06070F',
+        'secondary': '#A78BFA',
+        'on-secondary': '#06070F',
+        'tertiary': '#FF8A6B',
+        'on-tertiary': '#06070F',
+        'surface': '#0B0E24',
+        'on-surface': '#F3F5FA',
+        'surface-container': '#141833',
+        'on-surface-variant': '#B8C0D9',
+        'outline': '#5E678C',
+        'outline-variant': '#2A3052',
+        'error': '#FF8A6B',
+        'on-error': '#06070F',
+        'success': '#6EE7FF',
+        'on-success': '#06070F',
+        'warning': '#FBBF24',
+        'on-warning': '#06070F',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.9px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.7px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '29px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.9px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'glass-lift': '240ms',
+        'drawer-spring': '360ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'glass-lift': '0ms',
+        'drawer-spring': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'glass-lift': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'drawer-spring': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0..1,0&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-size: 18px; }
+    [hidden] { display: none !important; }
+    .spatial-void {
+      background:
+        radial-gradient(circle at 75% 32%, rgba(110, 231, 255, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 62% 72%, rgba(167, 139, 250, 0.18) 0%, transparent 48%),
+        radial-gradient(circle at 18% 82%, rgba(79, 124, 255, 0.14) 0%, transparent 45%),
+        linear-gradient(145deg, #06070F 0%, #0B0E24 60%, #080A1A 100%);
+    }
+    .glass-panel {
+      background-color: rgba(16, 20, 46, 0.78);
+      background-image: linear-gradient(165deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 100%);
+      backdrop-filter: blur(32px) saturate(170%);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-top-color: rgba(255,255,255,0.36);
+      box-shadow: 0 32px 80px rgba(3,4,12,0.65), inset 0 1px 0 rgba(255,255,255,0.24);
+    }
+    .glass-pane-float {
+      background-color: rgba(16, 20, 46, 0.65);
+      background-image: linear-gradient(145deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.02) 100%);
+      backdrop-filter: blur(24px) saturate(150%);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-top-color: rgba(255,255,255,0.32);
+      box-shadow: 0 24px 60px rgba(3,4,12,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .glass-input {
+      background-color: rgba(11, 14, 36, 0.65);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: inset 0 1px 2px rgba(3,4,12,0.35);
+    }
+    .glass-pill-primary {
+      background-color: #6EE7FF;
+      background-image: linear-gradient(135deg, #6EE7FF 0%, #4F7CFF 100%);
+      box-shadow: 0 14px 34px rgba(79,124,255,0.38), inset 0 1px 0 rgba(255,255,255,0.55);
+    }
+    .glass-pill-subtle {
+      background-color: rgba(16, 20, 46, 0.72);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    @keyframes orbDrift {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(-18px, 14px) scale(1.06); }
+    }
+    @keyframes breatheDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+    .orb-slow { animation: orbDrift 14s ease-in-out infinite; }
+    .dot-breathe { animation: breatheDot 2.8s ease-in-out infinite; }
+  </style>
+</head>
+<body class="spatial-void text-on-surface font-body min-h-[1024px] antialiased selection:bg-luminous-cyan selection:text-on-primary">
+
+  <main class="min-h-[1024px] max-w-[1440px] mx-auto px-lg py-lg grid grid-cols-12 gap-lg items-center relative overflow-hidden">
+
+    <!-- Left Column: Floating Liquid Glass Auth Card -->
+    <section class="col-span-5 flex flex-col justify-center z-10">
+      <div class="glass-panel rounded-xl p-lg flex flex-col gap-md">
+
+        <!-- Brand Mark -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-sm">
+            <div class="w-9 h-9 rounded-DEFAULT glass-pane-float flex items-center justify-center">
+              <span class="material-symbols-outlined text-luminous-cyan" aria-hidden="true">change_history</span>
+            </div>
+            <span class="font-title text-title-lg text-on-surface tracking-tight">Prism</span>
+          </div>
+          <span class="font-label text-label-sm uppercase text-on-surface-variant">Spatial Docs</span>
+        </div>
+
+        <!-- Editorial Headline -->
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-headline text-display-lg text-on-surface text-balance">Write together in light.</h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty">
+            Real-time collaborative documents with offline resilience and effortless version depth.
+          </p>
+        </div>
+
+        <!-- Mode Toggle Pill (Log in / Create account) -->
+        <div class="glass-pill-subtle rounded-full p-xs grid grid-cols-2 gap-xs" role="tablist" aria-label="Authentication mode">
+          <button id="tab-login" type="button" role="tab" aria-selected="true" onclick="setAuthMode(&#39;login&#39;)" class="rounded-full py-sm px-md font-label text-label-lg bg-surface-container text-on-surface transition-transform duration-state-change ease-state-change">
+            Log in
+          </button>
+          <button id="tab-signup" type="button" role="tab" aria-selected="false" onclick="setAuthMode(&#39;signup&#39;)" class="rounded-full py-sm px-md font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-transform duration-state-change ease-state-change">
+            Create account
+          </button>
+        </div>
+
+        <!-- Auth Form -->
+        <form class="flex flex-col gap-md" onsubmit="event.preventDefault();">
+          <!-- Display Name (shown on Create account) -->
+          <label id="field-display-name" data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs hidden">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Display name</span>
+            <input type="text" placeholder="Maya Chen" class="glass-input rounded DEFAULT px-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-luminous-cyan focus:ring-1 focus:ring-luminous-cyan">
+          </label>
+
+          <!-- Email -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email</span>
+            <div class="glass-input rounded DEFAULT px-md py-sm flex items-center gap-sm focus-within:border-luminous-cyan focus-within:ring-1 focus-within:ring-luminous-cyan">
+              <span aria-hidden="true" class="material-symbols-outlined text-on-surface-variant">mail</span>
+              <input type="email" value="maya@prism.studio" placeholder="you@studio.com" inputmode="email" class="bg-transparent border-0 p-0 w-full text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+            </div>
+          </label>
+
+          <!-- Password -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password</span>
+              <a href="#reset" class="font-label text-label-md text-luminous-cyan hover:underline">Forgot password?</a>
+            </div>
+            <div class="glass-input rounded DEFAULT px-md py-sm flex items-center gap-sm focus-within:border-luminous-cyan focus-within:ring-1 focus-within:ring-luminous-cyan">
+              <span aria-hidden="true" class="material-symbols-outlined text-on-surface-variant">lock</span>
+              <input id="auth-password" type="password" value="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" autocomplete="current-password" class="bg-transparent border-0 p-0 w-full text-body-md text-on-surface focus:ring-0">
+              <button type="button" onclick="togglePassword()" aria-label="Toggle password visibility" class="text-on-surface-variant hover:text-on-surface">
+                <span id="eye-icon" class="material-symbols-outlined" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <!-- Submit Button -->
+          <button id="auth-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="glass-pill-primary mt-xs w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded-full text-on-primary font-label transition-transform duration-glass-lift ease-glass-lift hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-luminous-cyan active:scale-95">
+            <span id="auth-submit-label" data-design-text-token="label-lg" class="font-label text-label-lg">Sign in to workspace</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+
+        <p class="font-label text-label-md text-on-surface-variant text-center">
+          End-to-end encrypted sync Â· Works offline automatically
+        </p>
+      </div>
+    </section>
+
+    <!-- Right Column: Ambient Spatial Scene with Iridescent Orb & Layered Glass Panes -->
+    <section class="col-span-7 relative min-h-[780px] flex items-center justify-center" aria-hidden="true">
+
+      <!-- Deep Iridescent Light Orbs -->
+      <div class="orb-slow absolute w-[480px] h-[480px] rounded-full bg-luminous-cyan/25 blur-[95px] top-8 right-12 pointer-events-none"></div>
+      <div class="orb-slow absolute w-[400px] h-[400px] rounded-full bg-soft-violet/25 blur-[90px] bottom-12 left-8 pointer-events-none" style="animation-delay: -5s;"></div>
+      <div class="absolute w-[280px] h-[280px] rounded-full bg-warm-coral/20 blur-[80px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+
+      <!-- Back Z-Layer Tilted Glass Pane -->
+      <div class="glass-pane-float rounded-xl w-[560px] h-[620px] absolute rotate-2 translate-x-6 -translate-y-4 p-lg flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm uppercase text-on-surface-variant">Spatial Canvas Â· Z1</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-soft-violet"></span>
+        </div>
+        <div class="h-px bg-on-surface/10 w-full"></div>
+        <div class="flex flex-col gap-sm opacity-60">
+          <div class="h-3 w-3/4 rounded-full bg-on-surface/20"></div>
+          <div class="h-3 w-1/2 rounded-full bg-on-surface/15"></div>
+        </div>
+      </div>
+
+      <!-- Front Z-Layer Glass Document Preview Pane -->
+      <div class="glass-panel rounded-xl w-[560px] p-lg relative -rotate-1 -translate-x-4 translate-y-2 flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <span class="glass-pill-subtle inline-flex items-center gap-xs px-md py-xs rounded-full text-luminous-cyan">
+            <span class="dot-breathe w-2 h-2 rounded-full bg-luminous-cyan"></span>
+            <span class="font-label text-label-sm uppercase">Live Sync</span>
+          </span>
+          <div class="flex items-center gap-xs">
+            <div class="w-8 h-8 rounded-full bg-luminous-cyan text-on-primary flex items-center justify-center font-label text-label-md">MC</div>
+            <div class="w-8 h-8 rounded-full bg-soft-violet text-on-secondary flex items-center justify-center font-label text-label-md">LO</div>
+            <div class="w-8 h-8 rounded-full bg-warm-coral text-on-tertiary flex items-center justify-center font-label text-label-md">PN</div>
+          </div>
+        </div>
+
+        <div class="bg-paper-surface text-paper-ink rounded-lg p-lg shadow-2xl flex flex-col gap-md">
+          <h2 class="font-headline text-headline-md text-paper-ink">Q3 Launch Narrative</h2>
+          <p class="font-body text-body-md text-paper-ink leading-loose">
+            Our spatial editor lets distributed teams compose in calm focusâ€”with
+            <span class="relative inline-block border-r-2 border-electric-blue pr-0.5">
+              zero-latency presence
+              <span class="absolute -top-5 right-0 px-xs py-0 rounded-full bg-luminous-cyan text-on-primary font-label text-label-md whitespace-nowrap shadow-md">Maya</span>
+            </span>
+            and automatic offline snapshots.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between text-on-surface-variant">
+          <span class="font-mono text-mono-sm tabular-nums">v14 Â· Saved 12s ago</span>
+          <span class="font-label text-label-md text-on-surface">3 collaborators active</span>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    function setAuthMode(mode) {
+      const nameField = document.getElementById('field-display-name');
+      const tabLogin = document.getElementById('tab-login');
+      const tabSignup = document.getElementById('tab-signup');
+      const submitLabel = document.getElementById('auth-submit-label');
+
+      if (mode === 'signup') {
+        nameField.classList.remove('hidden');
+        tabSignup.classList.add('bg-surface-container', 'text-on-surface');
+        tabSignup.classList.remove('text-on-surface-variant');
+        tabSignup.setAttribute('aria-selected', 'true');
+        tabLogin.classList.remove('bg-surface-container', 'text-on-surface');
+        tabLogin.classList.add('text-on-surface-variant');
+        tabLogin.setAttribute('aria-selected', 'false');
+        submitLabel.textContent = 'Create account';
+      } else {
+        nameField.classList.add('hidden');
+        tabLogin.classList.add('bg-surface-container', 'text-on-surface');
+        tabLogin.classList.remove('text-on-surface-variant');
+        tabLogin.setAttribute('aria-selected', 'true');
+        tabSignup.classList.remove('bg-surface-container', 'text-on-surface');
+        tabSignup.classList.add('text-on-surface-variant');
+        tabSignup.setAttribute('aria-selected', 'false');
+        submitLabel.textContent = 'Sign in to workspace';
+      }
+    }
+
+    function togglePassword() {
+      const input = document.getElementById('auth-password');
+      const icon = document.getElementById('eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+  </script>
+
+
+</body></html>
