@@ -67,20 +67,6 @@ The paper canvas runs edge to edge with a condensed top status pill and a floati
 
 <img src="images/prism_mobile_editor/screen.png" alt="Prism mobile editor — full-bleed document with floating glass top bar and bottom dock" width="340" />
 
-### Design language
-
-| Token | Value | Use |
-| --- | --- | --- |
-| Space base | `#06070F` → `#0B0E24` | Ambient background, deep indigo/midnight |
-| Glass surface | white at 6–14% opacity + backdrop blur | Panels, toolbars, pills, sheets |
-| Specular rim | white at 25–40% opacity, 1px top edge | Glass edge highlights and inner refraction |
-| Primary accent | `#6EE7FF` → `#4F7CFF` | Active controls, focus rings, timeline glow |
-| Secondary accents | `#A78BFA` violet, `#FF8A6B` coral | Presence tags, ambient light orbs |
-| Paper | `#F7F6F2` with ink `#16181D` | The only opaque, bright surface — the document |
-| Display / body / code | Fraunces · Inter · JetBrains Mono | Editorial serif titles, geometric UI sans, monospace metadata |
-| Radii | 24–32px panels, full pills | Continuous-corner shapes throughout |
-| Motion | lift + brighten + blur-in, spring drawers | Glass responds physically to hover and pointer |
-
 ---
 
 ## Features
