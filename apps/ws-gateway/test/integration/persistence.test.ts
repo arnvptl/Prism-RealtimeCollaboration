@@ -323,14 +323,9 @@ describe('snapshot compaction and durable reload', () => {
       const counters = await getDocumentCounters(harness, doc.id);
       return counters.updateSeq === 1 ? counters : null;
     }, 'idle test edit persisted');
-    expect(await getDocumentCounters(harness, doc.id)).toEqual({
-      epoch: 0,
-      updateSeq: 1,
-      compactedSeq: 0,
-    });
-    expect(await listDocumentUpdates(harness, doc.id)).toHaveLength(1);
-
-    // Leaving the room empty lets the idle timer fire: compact, then evict.
+    // Do not assert `compactedSeq === 0` or that the delta is still present
+    // here: the 300ms idle timer may legitimately compact while alice is
+    // still connected (compaction is not tied to emptiness; only eviction is).
     await alice.dispose();
 
     const snapshots = await waitFor(async () => {

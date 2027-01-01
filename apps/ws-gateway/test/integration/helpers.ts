@@ -21,7 +21,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
-import type { Pool } from 'pg';
+import type { Pool as PgPool } from 'pg';
 import { SignJWT } from 'jose';
 import { createClient } from 'redis';
 import { WebSocket } from 'ws';
@@ -48,6 +48,8 @@ import { loadGatewayConfig, type GatewayConfig } from '../../src/config';
 import { createGateway, type Gateway } from '../../src/gateway';
 
 export type { DocumentRestoredEvent };
+
+const { Pool } = pg;
 
 /** Shared Y.Text key used by the crdt-core package and the web client. */
 export const TEXT_KEY = 'content';
@@ -181,7 +183,7 @@ export interface MigrationResult {
  * API integration suite without either dropping the other's data mid-run.
  */
 export async function runMigrations(
-  pool: Pool,
+  pool: PgPool,
   migrationsDir: string = MIGRATIONS_DIR,
 ): Promise<MigrationResult> {
   const files = (await readdir(migrationsDir))
@@ -262,7 +264,7 @@ export interface Harness {
   readonly databaseUrl: string;
   readonly redisUrl: string;
   /** Pool owned by the test suite (seeding, assertions, restore simulation). */
-  readonly pool: Pool;
+  readonly pool: PgPool;
   readonly s3: S3Config;
   /** Snapshot store pointing at the same bucket the gateways use. */
   readonly snapshotStore: SnapshotStore;
@@ -528,7 +530,8 @@ export async function getDocumentCounters(
   };
 }
 
-export interface SnapshotDbRow {
+// `type` (not `interface`) so it satisfies pg's `QueryResultRow` index signature.
+export type SnapshotDbRow = {
   id: string;
   document_id: string;
   version: number;
@@ -541,7 +544,7 @@ export interface SnapshotDbRow {
   content_sha256: string;
   created_by: string | null;
   restored_from: string | null;
-}
+};
 
 export async function listSnapshotRows(
   harness: Harness,
@@ -558,12 +561,12 @@ export async function listSnapshotRows(
   return result.rows;
 }
 
-export interface DocumentUpdateRow {
+export type DocumentUpdateRow = {
   epoch: number;
   /** bigint → string with pg's default parser. */
   seq: string;
   update_data: Buffer;
-}
+};
 
 export async function listDocumentUpdates(
   harness: Harness,

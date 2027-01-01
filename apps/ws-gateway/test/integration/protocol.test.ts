@@ -416,9 +416,10 @@ describe('framing, malformed input, and rate limiting', () => {
     clients.push(alice);
     await withTimeout(alice.opened, 5_000, 'client open');
 
-    // The two automatic handshake frames (SyncStep1 + QueryAwareness) and then
-    // pings all consume tokens from the same bucket. Twelve pings sent in one
-    // burst outlast a burst of 4 even if a refill happens meanwhile.
+    // The automatic handshake frames (SyncStep1, QueryAwareness and the
+    // SyncStep2 reply) and then pings all consume tokens from the same bucket.
+    // Twelve pings sent in one burst outlast a burst of 4 even if a refill
+    // happens meanwhile.
     const ping = pingPayload('spam');
     for (let i = 0; i < 12; i += 1) {
       try {
